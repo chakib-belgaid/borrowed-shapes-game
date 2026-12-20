@@ -1,0 +1,73 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { expect, test } from "@playwright/test";
+
+test.use({ channel: "chrome", offline: true, viewport: { width: 1672, height: 941 } });
+
+test("the single file plays offline with responsive audio and a recoverable latch", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("request", (req) => {
+    if (/^https?:/.test(req.url())) problems.push(req.url());
+  });
+  const audio = await page.context().newCDPSession(page);
+  const nodes: string[] = [];
+  let state = "";
+  audio.on("WebAudio.audioNodeCreated", ({ node }) => nodes.push(node.nodeType));
+  audio.on("WebAudio.contextCreated", ({ context }) => {
+    state = context.contextState;
+  });
+  audio.on("WebAudio.contextChanged", ({ context }) => {
+    state = context.contextState;
+  });
+  await audio.send("WebAudio.enable");
+  await page.goto(pathToFileURL(resolve("release", "Borrowed Shapes.html")).href);
+  const canvas = page.locator("canvas");
+  const phase = (value: string) => expect(canvas).toHaveAttribute("data-phase", value);
+  await phase("free");
+  await page.screenshot({ path: "output/playwright/offline-garden.png" });
+  await expect(canvas).toHaveAttribute("data-control", "paired");
+  await page.mouse.move(870, 246);
+  await expect(canvas).toHaveAttribute("data-form", "moon");
+  await expect(canvas).toHaveAttribute("data-held", "ink");
+  await page.mouse.click(870, 246);
+  await expect(canvas).toHaveAttribute("data-held", "moon");
+  await expect.poll(() => state).toBe("running");
+  const tones = () => nodes.filter((n) => n.startsWith("Oscillator")).length;
+  await expect.poll(tones).toBeGreaterThanOrEqual(4);
+  const before = tones();
+  await page.mouse.move(720, 470);
+  await expect(canvas).toHaveAttribute("data-held", "moon");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-held", "ink");
+  await expect(canvas).toHaveAttribute("data-form", "ink");
+  await page.keyboard.press("Space");
+  await expect(canvas).toHaveAttribute("data-grounded", "false");
+  await expect.poll(tones).toBeGreaterThan(before);
+  await expect(canvas).toHaveAttribute("data-grounded", "true");
+  await page.keyboard.press("m");
+  await expect.poll(() => state).toBe("suspended");
+  await page.keyboard.press("m");
+  await expect.poll(() => state).toBe("running");
+  await page.mouse.move(534, 665);
+  await expect(canvas).toHaveAttribute("data-form", "spoon");
+  await expect(canvas).toHaveAttribute("data-held", "ink");
+  await page.mouse.wheel(0, 250);
+  await expect(page.locator("#turn")).toBeHidden();
+  await page.mouse.click(534, 665);
+  await expect(canvas).toHaveAttribute("data-held", "spoon");
+  await phase("aim");
+  await page.waitForTimeout(450);
+  await page.getByRole("button", { name: "Lower spoon" }).click();
+  await phase("blocked");
+  await page.keyboard.press("Space");
+  await phase("seated");
+  await page.keyboard.press("Space");
+  await phase("lift");
+  await page.getByRole("button", { name: "Raise spoon" }).click();
+  await phase("open");
+  await phase("escaped");
+  await page.getByRole("button", { name: "Start again" }).click();
+  await phase("free");
+  expect(problems).toEqual([]);
+});

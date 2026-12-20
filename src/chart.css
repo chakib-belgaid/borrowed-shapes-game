@@ -1,0 +1,74 @@
+#chart #islands {
+  aspect-ratio: 920 / 480;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+#chart #islands .place {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #ffe3a3;
+  font-size: clamp(11px, 1.99cqw, 18px);
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.05;
+  text-shadow:
+    0 1px 5px #061826,
+    0 0 3px #061826;
+  text-wrap: balance;
+  width: 18%;
+}
+
+#chart #islands [data-seen="false"] {
+  color: #a4c2bd;
+  font-style: italic;
+  font-weight: 400;
+}
+
+#chart #islands [aria-current] {
+  color: #ffae83;
+}
+
+#chart #islands .halo {
+  animation: chart-pulse 1.8s ease-out infinite;
+}
+
+@keyframes chart-pulse {
+  from {
+    r: 8px;
+    opacity: 1;
+  }
+  to {
+    r: 21px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chart #islands .halo {
+    animation: none;
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  #chart #islands {
+    aspect-ratio: 920 / 735;
+  }
+  #chart #islands .place {
+    font-size: clamp(10px, 3cqw, 16px);
+    width: 19%;
+  }
+}
+
+@media (max-height: 510px) and (min-aspect-ratio: 1 / 1) {
+  #chart #islands {
+    aspect-ratio: 920 / 362;
+  }
+}
+
+#chart #saved .shadow-key {
+  color: #ffae83;
+}
+#chart #saved .wisp-key {
+  color: #a4f5ef;
+}

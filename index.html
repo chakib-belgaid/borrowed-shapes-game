@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#251727">
+  <title>Borrowed Shapes — The Ink Archipelago</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main id="stage" aria-label="Borrowed Shapes">
+    <canvas id="game" tabindex="0" aria-label="The Ink Archipelago. Walk with A and D or arrows. Space to jump. Guide Wisp with the mouse. Click an object to send Wisp to it. Shadow changes shape when Wisp lights the object. Q sends Wisp to a visible source of your previous shape. E cancels and returns to Ink. Tab for the map or H for help."></canvas>
+    <aside id="tale" aria-live="polite" aria-atomic="true" hidden>
+      <span class="tale-title">
+        <strong id="place"></strong>
+        <svg id="whistle" aria-hidden="true" viewBox="0 0 89 21">
+          <path d="M1 14Q9 15 16 13T35 7Q44 6 54 11T73 16Q81 17 88 15" stroke-width="1" opacity=".65"/>
+          <path d="M19 13 19.5 4M38 7 39 1M57 11 58 3"/>
+          <g fill="currentColor">
+            <ellipse cx="16" cy="13" rx="3.2" ry="2.4" transform="rotate(-18 16 13)"/>
+            <ellipse cx="35" cy="7" rx="3.2" ry="2.4" transform="rotate(-18 35 7)"/>
+            <ellipse cx="54" cy="11" rx="3.2" ry="2.4" transform="rotate(-18 54 11)"/>
+          </g>
+          <path class="reply-stem" d="M76 16 77 7"/>
+          <ellipse class="reply" cx="73" cy="16" rx="3.4" ry="2.6" transform="rotate(-18 73 16)"/>
+        </svg>
+      </span>
+      <span id="story-line"></span>
+    </aside>
+    <div id="forms" data-form="ink" data-state="ink">
+      <span class="form-seal" aria-hidden="true">
+        <svg aria-hidden="true" class="ink" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 35Q13 33 11 26Q7 17 16 11Q8 13 3 4Q10 9 19 6C35 1 40 24 31 30Q28 33 39 35Q16 38 1 35ZM20 15a2.1 3.8 0 1 0 .1 0M28 14a2.1 3.8 0 1 0 .1 0"/></svg>
+        <svg aria-hidden="true" class="moon" viewBox="0 0 40 40"><path d="M25 3C-2 2-1 40 25 36Q32 35 36 29C15 32 10 11 25 3Z"/><path fill="currentColor" stroke="none" d="M29 6Q30 13 36 14Q30 15 29 22Q28 15 22 14Q28 13 29 6ZM13 12Q6 24 18 31Q3 26 13 12Z"/></svg>
+        <svg aria-hidden="true" class="flower" viewBox="0 0 40 40"><path d="M17 17Q10 5 20 2Q28 6 22 16Q32 6 38 14Q38 22 24 22Q38 28 31 35Q24 38 20 25Q15 39 9 35Q3 29 16 22Q2 22 2 14Q7 6 17 17Z"/><circle cx="20" cy="21" r="2" fill="currentColor"/></svg>
+        <svg aria-hidden="true" class="cage" viewBox="0 0 40 40"><path d="M6 34V22A14 14 0 0 1 34 22V34ZM13 34V21Q14 9 20 8Q27 10 27 21V34M4 20H36M4 35H36M20 8V34"/><circle cx="20" cy="5" r="3"/></svg>
+        <svg aria-hidden="true" class="spoon" viewBox="0 0 40 40"><path d="M17 21C10 12 30 -3 36 5C42 11 29 27 20 24L8 37Q3 39 4 34Z"/><path d="M21 15Q22 10 28 8M7 34L14 27"/></svg>
+      </span>
+      <span class="form-copy">
+        <span class="form-title"><strong id="formName">Ink</strong><span id="formState">Shadow</span></span>
+        <span id="formTrait">Quick feet · Short jump</span>
+      </span>
+      <button id="release" type="button" aria-label="Release shape" title="Release shape (E)" hidden>
+        <kbd>E</kbd>
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 5L15 15M5 15L15 5"/></svg>
+      </button>
+    </div>
+    <div id="tools" class="toolbar">
+      <button type="button" id="atlas" title="Island map (Tab)" aria-label="Island map" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17"/></svg>
+      </button>
+      <button type="button" id="restart" title="Clear checkpoint and start again (Shift + R)" aria-label="Start again">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg>
+      </button>
+      <button type="button" id="music" title="Mute music" aria-label="Music" aria-pressed="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M8.5 17.8V6L20 3.2v12.3M8.5 9.5 20 6.7"/>
+          <g fill="currentColor">
+            <ellipse cx="5.6" cy="18.2" rx="3" ry="2.1" transform="rotate(-18 5.6 18.2)"/>
+            <ellipse cx="17.1" cy="15.8" rx="3" ry="2.1" transform="rotate(-18 17.1 15.8)"/>
+          </g>
+          <path id="music-off" d="M3 3 21 21" stroke-width="2.6"/>
+        </svg>
+      </button>
+      <button type="button" id="sound" title="All sound (M)" aria-label="Sound" aria-pressed="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M15.5 9q3 3 0 6M18 5.5q6.4 6.5 0 13"/><path id="mute" d="m16 9 6 6m-6 0 6-6"/></svg>
+      </button>
+      <button type="button" id="help" title="How to play (H)" aria-label="How to play" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 8C8 2 17 2 17 8q0 2.5-3 4Q12 13 12 15M12 19v.6"/></svg>
+      </button>
+    </div>
+    <div id="pad">
+      <button id="stick" type="button" aria-label="Move Shadow or tilt the spoon">
+        <svg aria-hidden="true" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" stroke-width="1" stroke-dasharray="1 6.07"/>
+          <path d="M44 15L50 9L56 15M15 44L9 50L15 56M44 85L50 91L56 85M85 44L91 50L85 56"/>
+        </svg>
+        <span id="knob"></span>
+      </button>
+      <div id="jump-controls">
+        <button id="jump" type="button" aria-label="Jump">
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <path d="M5 21Q14 17 20 6Q26 17 35 21L23 18L20 34L17 18Z" fill="currentColor" stroke="none"/>
+            <path d="M9 26L14 24M26 24L31 26"/>
+          </svg>
+        </button>
+        <button id="swap" type="button" aria-label="Light the previous shape" aria-keyshortcuts="Q" hidden>
+          <span id="reserveSeal" aria-hidden="true"></span>
+          <svg class="light-mark" aria-hidden="true" viewBox="0 0 22 22">
+            <path class="spark" fill="currentColor" stroke="none" d="M11 0 Q12 10 21 11 Q12 12 11 22 Q10 12 1 11 Q10 10 11 0Z"/>
+            <g class="unseen">
+              <path d="M2 3L20 19M5 6Q3 8 1 11Q7 19 14 17M9 5Q15 4 21 11L18 15"/>
+              <circle cx="11" cy="11" r="3"/>
+            </g>
+          </svg>
+          <span id="reserveName"></span>
+          <kbd>Q</kbd>
+        </button>
+      </div>
+    </div>
+    <div id="powers" hidden>
+      <button type="button" aria-label="Wisp Leap" id="leap" hidden><kbd>C</kbd> Leap</button>
+      <button type="button" aria-label="Ink Dash" id="dash" hidden><kbd>X</kbd> Dash</button>
+    </div>
+    <div class="guide" id="guide">
+      <span role="status" id="hint">The tide is coming in…</span>
+      <button type="button" id="lower" hidden aria-label="Lower spoon" title="Lower spoon (↓)">↓ Lower</button>
+      <button type="button" id="raise" hidden aria-label="Raise spoon" title="Raise spoon (↑)">↑ Raise</button>
+      <button type="button" id="turn" hidden title="Turn the spoon (Space)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10q5-10 15-3l3 3M21 5v5h-5M21 14q-5 10-15 3l-3-3M3 19v-5h5"/></svg>
+        <span>Turn spoon</span>
+      </button>
+      <button type="button" id="drop" hidden title="Drop through (↓ or S)">↓ Drop</button>
+      <button type="button" id="again" hidden>Play again</button>
+    </div>
+    <dialog id="chart" aria-labelledby="chart-title">
+      <header>
+        <div><p>Chart of the ink coast</p><h2 id="chart-title">The Ink Archipelago</h2></div>
+        <button type="button" id="fold" aria-label="Close map">×</button>
+      </header>
+      <div id="islands"></div>
+      <footer><span id="plot"></span><span id="saved"></span></footer>
+    </dialog>
+    <dialog id="manual" aria-labelledby="heading">
+      <button type="button" id="close" aria-label="Resume"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+      <p class="byline">Borrowed Shapes</p>
+      <h1 id="heading"><span id="song-title">The Keeper’s Song</span></h1>
+      <p>At dusk the swallows guide lost shadows home. The lighthouse has gone dark. Free the last bird and carry Wisp’s spark across the water.</p>
+      <details>
+        <summary>Journey so far</summary>
+        <ol id="journal" aria-labelledby="song-title"></ol>
+      </details>
+      <label id="guidance"><input id="guide-check" type="checkbox" checked> Show step-by-step hints through the harbor</label>
+      <details>
+        <summary>Route hints</summary>
+        <dl>
+          <dt>Latch</dt><dd>Borrow the spoon on the glinting tile. Lower the bowl, turn it edge-on and wait for it to slide inside. Turn it flat, then raise it.</dd>
+          <dt>Harbor</dt><dd>Guide Wisp into the hanging lantern. Jump left onto the red roofs or drop through the well hatch. The well lift runs back to the quay.</dd>
+          <dt>Sea glass</dt><dd>Stand by the quay hatch. Aim Wisp at the big lantern, leap, then dash in midair to break the red seal. Fly high above the stone’s jewel to shrink. For the return crossing, place Wisp just behind a prism, level with its jewel.</dd>
+          <dt>High arch</dt><dd>Jump with Crescent or catch the rising air on Jasmine from the east pier. Jump into the red bell pull to raise the ferry.</dd>
+          <dt>Wind bay</dt><dd>Sail across on Jasmine, or climb west from Windward with Crescent to reach the sky aqueduct.</dd>
+          <dt>Roost</dt><dd>Jump west from the aqueduct’s first tall terrace as Crescent. Send Wisp to the jasmine on the way up so it lights the flower near the top of your jump.</dd>
+          <dt>Gatehouse</dt><dd>Stand on the plate with Cage or climb above the chains with Crescent from the far shore of the bay.</dd>
+          <dt>Beacon</dt><dd>On the lighthouse island, guide Wisp into the dark lens at the top and walk Shadow to the keeper.</dd>
+        </dl>
+      </details>
+      <dl>
+        <dt>Shadow</dt><dd>Walk with A and D or ← and →. Jump with Space, W or ↑. Press S or ↓ to drop through a ledge, hatch or high terrace.</dd>
+        <dt>Wisp</dt><dd>Move the mouse to guide Wisp. Hover over an object to preview its shape or click to send Wisp there. Shadow keeps moving in the current form until the light reaches the object. Press E or click empty space to cancel and return to Ink.</dd>
+        <dt>Relight</dt><dd>The small seal remembers your last portable shape. A spark means Wisp can reach a matching object. Press Q to send Wisp there, even in midair. A crossed eye means the source is out of reach. The spoon stays on its hinge.</dd>
+        <dt>Touch</dt><dd>Move Shadow with the left stick. Tap the arrow on the right to jump. Drag Wisp to preview a shape. Tap an object to send Wisp there or tap the small seal above Jump to relight the previous shape. Tap the large seal or empty space to return to Ink.</dd>
+        <dt>Spoon</dt><dd>Lower the bowl with S or ↓, turn it with Space and raise it with W or ↑. On touch, tilt the stick up or down or hold Raise or Lower. Tap Turn spoon to rotate.</dd>
+        <dt>Chart</dt><dd>Tab or the map icon shows both travellers. Each safe landing saves automatically on this device when browser storage is available.</dd>
+        <dt>Leap</dt><dd>Learn Wisp Leap on the rooftops. Aim Wisp above a ledge and press C to draw Shadow to the light. The dotted arc shows where you’ll go.</dd>
+        <dt>Dash</dt><dd>Find Ink Dash in the cistern. Face a direction and press X to burst through glass. Both moves recharge on landing.</dd>
+        <dt>Shapes</dt><dd>The crescent jumps higher, jasmine rides wind and the cage weighs down plates. The seal in the corner shows what each shape gives up.</dd>
+        <dt>Sound</dt><dd>The notes toggle music. The speaker or M toggles all sound.</dd>
+        <dt>Replay</dt><dd>Shift + R restarts and clears your checkpoint. I hides controls. Falls return you to the last platform.</dd>
+      </dl>
+      <button type="button" id="resume">Back to the coast</button>
+    </dialog>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
